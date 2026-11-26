@@ -19,6 +19,18 @@ def main() -> None:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(MESSAGE)
+    # Runtime validation: the written entry must exist, be 1-120 UTF-8
+    # characters, and match the expected message bytes exactly.
+    if not os.path.isfile(path):
+        raise SystemExit("entry.txt was not written")
+    expected = MESSAGE.encode("utf-8")
+    with open(path, "rb") as f:
+        data = f.read()
+    text = data.decode("utf-8")
+    if not 1 <= len(text) <= 120:
+        raise SystemExit(f"entry.txt invalid length: {len(text)} characters")
+    if data != expected:
+        raise SystemExit("entry.txt bytes do not match expected message")
 
 
 if __name__ == "__main__":
